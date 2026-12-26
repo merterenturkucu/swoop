@@ -1,0 +1,174 @@
+/*
+ * Swoop looks like the inside of a camera: a quiet grey room around a bright picture. Surfaces differ by tone, not by
+ * lines or shadows. What is chosen stands in the viewfinder corners of the mark, and there is one set of corners per
+ * group, which flies to the next choice (Glide.tsx). Violet is the record dot: it means "this acts" and nothing else.
+ */
+:root {
+    color-scheme: dark;
+    --base: #1f2125;
+    --sheet: #292c31;
+    --control: #363a41;
+    --control-hover: #424750;
+    --control-press: #30343a;
+    --hover: rgb(255 255 255 / 0.06);
+    --line: rgb(255 255 255 / 0.09);
+    --well: #18191c;
+    --float: #343840;
+    --text: #f3f4f6;
+    --text-2: #bcc1ca;
+    --text-3: #959ca8;
+    --accent: #7257ff;
+    --accent-hover: #8069ff;
+    --accent-text: #b5a8ff;
+    --accent-soft: #4a3f8f;
+    --danger: #ff9b93;
+    --lift: 0 2px 6px rgb(0 0 0 / 0.2), 0 18px 50px rgb(0 0 0 / 0.38);
+    --clip: #3d4149;
+    --note: #1d6a62;
+    --note-text: #d9fff8;
+    --import: #2b5f80;
+    --effect: #8f3f38;
+    --effect-text: #ffe7e4;
+    --r: 10px;
+    --r-sheet: 18px;
+    --out: cubic-bezier(0.22, 1, 0.36, 1);
+    /* A spring that passes its goal once by a hair and settles. */
+    --spring: linear(0, 0.034 3%, 0.128 6.2%, 0.5 15.5%, 0.727 21.8%, 0.892 28.3%, 0.954 31.8%, 1.001 35.6%, 1.032 40%, 1.045 45%, 1.041 51.5%, 1.008 71%, 0.999 82%, 1);
+    font: 14px/20px "Hanken Grotesk Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    color: var(--text);
+}
+:root[data-theme="light"] {
+    color-scheme: light;
+    --base: #dfe2e7;
+    --sheet: #f6f7f9;
+    --control: #e4e7ec;
+    --control-hover: #d8dce3;
+    --control-press: #ccd1d9;
+    --hover: rgb(20 25 40 / 0.06);
+    --line: rgb(20 25 40 / 0.11);
+    --well: #cfd3da;
+    --float: #ffffff;
+    --text: #17191d;
+    --text-2: #4b515c;
+    --text-3: #626975;
+    --accent-hover: #5f45e6;
+    --accent-text: #5236e0;
+    --accent-soft: #cfc7ff;
+    --danger: #b3261e;
+    --lift: 0 2px 6px rgb(30 35 60 / 0.1), 0 18px 50px rgb(30 35 60 / 0.22);
+    --clip: #aab1bd;
+    --note: #9fdcd2;
+    --note-text: #083f38;
+    --import: #a5cfe8;
+    --effect: #f3b9b2;
+    --effect-text: #5c1a14;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; overflow: hidden; background: transparent; user-select: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; transition: background-color 0.16s, color 0.16s, scale 0.35s var(--spring); }
+button:active:not(:disabled) { scale: 0.96; transition-duration: 0.16s, 0.16s, 0.08s; }
+button:disabled { opacity: 0.4; }
+h2, h3, p, ul { margin: 0; padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+svg.lucide { stroke-width: 1.75; flex: none; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb { background: var(--control-hover); border: 4px solid transparent; border-radius: 6px; background-clip: content-box; }
+::-webkit-scrollbar-corner { background: none; }
+@keyframes pop { from { opacity: 0; scale: 0.92; } }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+
+/* The iris that a new theme opens with. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: iris 0.65s var(--out); mix-blend-mode: normal; }
+@keyframes iris { from { clip-path: circle(0 at var(--from, 50% 0)); } to { clip-path: circle(150vmax at var(--from, 50% 0)); } }
+
+[data-glide] { position: relative; }
+.glide { position: absolute; z-index: 3; pointer-events: none; transition: left 0.55s var(--spring), top 0.55s var(--spring), width 0.55s var(--spring), height 0.55s var(--spring), opacity 0.15s; }
+.glide[data-still] { transition: opacity 0.15s; }
+.glide[data-off] { opacity: 0; }
+.glide b { position: absolute; width: min(12px, 34%); height: min(12px, 34%); border: 2.5px solid var(--text); }
+.glide b:nth-child(1) { left: -3px; top: -3px; border-right: 0; border-bottom: 0; border-top-left-radius: 9px; }
+.glide b:nth-child(2) { right: -3px; top: -3px; border-left: 0; border-bottom: 0; border-top-right-radius: 9px; }
+.glide b:nth-child(3) { right: -3px; bottom: -3px; border-left: 0; border-top: 0; border-bottom-right-radius: 9px; }
+.glide b:nth-child(4) { left: -3px; bottom: -3px; border-right: 0; border-top: 0; border-bottom-left-radius: 9px; }
+.glide.solid { z-index: 0; border-radius: 8px; background: var(--text); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: var(--r); background: var(--control); font-weight: 550; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--control-hover); }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+.icon-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r); color: var(--text-2); }
+.icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.icon-btn[aria-pressed="true"] { color: var(--accent-text); background: var(--hover); }
+
+.popover-root { position: relative; }
+.popover { position: absolute; z-index: 50; top: calc(100% + 8px); right: 0; min-width: 220px; padding: 14px; transform-origin: top right; }
+.popover, .flyout, .notice { border-radius: var(--r-sheet); background: var(--float); box-shadow: var(--lift); animation: pop 0.32s var(--spring); }
+.flyout { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; color: var(--text); transform-origin: top; }
+.flyout .menu { padding: 6px; max-height: 320px; }
+.menu { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.menu button { flex: none; display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 7px 12px; border-radius: 12px; text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--hover); }
+.menu button[aria-selected="true"] { background: var(--text); color: var(--sheet); }
+.menu button[aria-selected="true"] small { color: inherit; opacity: 0.75; }
+.menu button:focus-visible { outline-offset: -2px; }
+.menu span { min-width: 0; }
+.menu small { display: block; color: var(--text-3); font-size: 12px; line-height: 16px; }
+.combo { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 168px; height: 34px; padding: 0 10px 0 12px; border-radius: var(--r); background: var(--control); color: var(--text); }
+.combo:hover { background: var(--control-hover); }
+.combo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo svg { color: var(--text-3); transition: rotate 0.35s var(--spring); }
+.combo[aria-expanded="true"] svg { rotate: 180deg; }
+
+.field { display: block; }
+.field-head { display: flex; justify-content: space-between; align-items: center; min-height: 26px; color: var(--text-2); font-size: 13px; }
+
+/* A slider you hold anywhere: the row itself fills up. */
+.fader { position: relative; display: flex; align-items: center; justify-content: space-between; height: 38px; padding: 0 12px; border-radius: var(--r); background: linear-gradient(to right, var(--accent-soft) var(--fill), transparent 0) var(--control); font-size: 13px; }
+.fader > span { position: relative; z-index: 1; pointer-events: none; }
+.fader:hover { background-color: var(--control-hover); }
+.fader input[type="range"] { position: absolute; inset: 0; height: 100%; border-radius: inherit; cursor: ew-resize; }
+.fader input[type="range"]::-webkit-slider-runnable-track { height: 100%; background: none; }
+.fader input[type="range"]::-webkit-slider-thumb { width: 3px; height: 16px; margin-top: 11px; border-radius: 2px; background: var(--text); opacity: 0; transition: height 0.3s var(--spring), margin 0.3s var(--spring), opacity 0.15s; }
+.fader:hover input[type="range"]::-webkit-slider-thumb, .fader input[type="range"]:focus-visible::-webkit-slider-thumb { opacity: 1; }
+.fader input[type="range"]:hover::-webkit-slider-thumb { height: 22px; margin-top: 8px; background: var(--text); }
+.fader input[type="range"]:active::-webkit-slider-thumb { height: 38px; margin-top: 0; }
+.value { position: relative; z-index: 1; display: flex; font-weight: 600; font-variant-numeric: tabular-nums; }
+.value input { width: 40px; text-align: right; border: 0; border-radius: 6px; padding: 0 2px; background: transparent; }
+.value input:hover, .value input:focus { background: var(--sheet); outline: 0; }
+
+input[type="range"] { appearance: none; width: 100%; height: 20px; margin: 0; background: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--text-2) var(--fill, 0%), var(--control) var(--fill, 0%)); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 50%; background: var(--text); }
+
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; }
+.toggle small { display: block; color: var(--text-3); font-size: 12px; line-height: 16px; }
+.toggle input { appearance: none; flex: none; position: relative; width: 44px; height: 26px; margin: 0; border-radius: 9px; background: var(--control-hover); transition: background 0.2s; }
+.toggle input::after { content: ""; position: absolute; top: 5px; left: 5px; width: 16px; height: 16px; border-radius: 5px; background: var(--text-2); transition: left 0.45s var(--spring), width 0.25s var(--out), border-radius 0.3s, background 0.2s; }
+.toggle:active input::after { width: 22px; }
+.toggle input:checked { background: var(--accent); }
+.toggle input:checked::after { left: 23px; border-radius: 50%; background: #fff; }
+.toggle:active input:checked::after { left: 17px; border-radius: 8px; }
+
+.segmented { display: flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--control); }
+.segmented button { position: relative; z-index: 1; flex: 1; min-width: 0; height: 30px; padding: 0 6px; border-radius: 8px; color: var(--text-2); font-size: 13px; font-weight: 550; display: grid; place-items: center; }
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-pressed="true"] { color: var(--sheet); }
+.text { width: 100%; height: 36px; padding: 0 12px; border-radius: var(--r); border: 0; background: var(--control); user-select: text; transition: background-color 0.16s; }
+.text:hover { background: var(--control-hover); }
+.text:focus { outline: 2px solid var(--accent-text); outline-offset: 0; }
+textarea.text { display: block; height: auto; padding: 8px 12px; resize: vertical; }
+.field.inline { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 34px; color: var(--text-2); font-size: 13px; }
+.color-line { display: flex; align-items: center; gap: 8px; }
+.color-line .text { width: 88px; color: var(--text); font-variant-numeric: tabular-nums; }
+.colors { display: flex; gap: 10px; padding: 4px; }
+.color { width: 28px; height: 28px; border-radius: var(--r); box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.35); transition: scale 0.35s var(--spring); }
+.color:hover { scale: 1.1; }
+.color.custom { background: conic-gradient(#f43f5e, #f59e0b, #22c55e, #06b6d4, #7257ff, #f43f5e); overflow: hidden; }
+.color.custom input { opacity: 0; width: 100%; height: 100%; }
+.group { padding: 18px 0; display: flex; flex-direction: column; gap: 8px; }
+.group + .group { padding-top: 10px; }
+.group header { display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
+.group h3 { font-size: 15px; font-weight: 650; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

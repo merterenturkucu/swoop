@@ -1,0 +1,81 @@
+{
+  "name": "swoop",
+  "version": "1.0.0",
+  "description": "Free, open-source screen recorder and video editor for Windows",
+  "license": "MIT",
+  "author": "merterenturkucu",
+  "homepage": "https://github.com/merterenturkucu/swoop#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/merterenturkucu/swoop.git"
+  },
+  "private": true,
+  "main": "electron/main.js",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"vite\" \"wait-on http://localhost:1420 && electron .\"",
+    "build": "tsc && vite build",
+    "build:engine": "cargo build --release --manifest-path engine/Cargo.toml",
+    "build:electron": "npm run build:engine && npm run build && electron-builder",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "agent": "node tools/swoop-agent.mjs"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@fontsource-variable/hanken-grotesk": "^6.0.0",
+    "lucide-react": "^0.562.0",
+    "mp4-muxer": "^5.2.2",
+    "mp4box": "^2.4.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/debug": "^4.1.12",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.6.0",
+    "concurrently": "^8.2.2",
+    "electron": "^28.2.0",
+    "electron-builder": "^24.13.0",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.4",
+    "vitest": "^5.0.5",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.swoop.app",
+    "productName": "Swoop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "public/icon.ico",
+      "!**/*.map",
+      "!**/__tests__/**",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "public/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "asarUnpack": [
+      "node_modules/@ffmpeg-installer/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "engine/target/release/swoop-engine.exe",
+        "to": "swoop-engine.exe"
+      }
+    ]
+  }
+}
